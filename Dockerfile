@@ -1,12 +1,12 @@
-FROM docker.io/tiangolo/uvicorn-gunicorn:python3.10-slim
+FROM python:3.12-slim
 
 # add system dependencies
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update &&\
-apt-get install -y --no-install-recommends git curl
+    apt-get install -y --no-install-recommends git curl
 RUN curl -sL https://deb.nodesource.com/setup_22.x | bash -
 RUN apt-get install -y --no-install-recommends nodejs &&\
-apt-get clean && rm -rf /var/lib/apt/lists/*
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN pip3 install --no-cache pipenv psycopg2-binary
 WORKDIR /app
 
@@ -27,3 +27,5 @@ ENV VW_DATABASE_URL=sqlite:///app/data/db.sqlite
 VOLUME /app/data
 EXPOSE 80/tcp
 ENV APP_MODE=prod
+EXPOSE 80
+CMD ["sh", "-c", "sh /app/prestart.sh && exec gunicorn vinywaji.asgi:app -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:80"]

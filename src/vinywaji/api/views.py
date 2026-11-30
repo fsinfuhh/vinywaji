@@ -62,10 +62,11 @@ class TransactionViewSet(
     serializer_class = serializers.TransactionSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return models.Transaction.objects.none()
         if self.request.user.is_superuser:
             return models.Transaction.objects.all()
-        else:
-            return models.Transaction.objects.filter(user=self.request.user)
+        return models.Transaction.objects.filter(user=self.request.user)
 
     def get_permissions(self):
         if self.action == "list":
@@ -82,10 +83,11 @@ class WebhookConfigViewSet(
     serializer_class = serializers.WebhookConfigSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return models.WebhookConfig.objects.none()
         if self.request.user.is_superuser:
             return models.WebhookConfig.objects.all()
-        else:
-            return models.WebhookConfig.objects.filter(user=self.request.user)
+        return models.WebhookConfig.objects.filter(user=self.request.user)
 
     def get_permissions(self):
         if self.action == "list":
