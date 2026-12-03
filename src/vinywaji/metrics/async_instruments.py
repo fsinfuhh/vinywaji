@@ -83,6 +83,7 @@ def calc_balances(_options: CallbackOptions) -> Iterable[Observation]:
         for i in models.User.objects.all()
         .annotate(current_balance=Sum("transactions__amount", default=0))
         .values()
+        if (i["current_balance"] or 0) <= 500 * 100
     ]
 
     yield Observation(attributes={"balances": "all"}, value=reduce(add, balances, 0))
