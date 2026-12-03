@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: geheim
+      POSTGRES_DB: vinywaji
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  web:
+    build: .
+    ports:
+      - "8000:80"
+    environment:
+      DATABASE_URL: postgres://postgres:geheim@db:5432/vinywaji
+    env_file: .env.compose
+    command: >
+      sh -c "pipenv install --system --ignore-pipfile --dev &&
+             /app/prestart.sh &&
+             exec gunicorn vinywaji.asgi:app -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:80"
+    depends_on:
+      - db
+
+volumes:
+  dbdata:

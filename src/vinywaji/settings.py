@@ -30,13 +30,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = env.bool("VW_DEBUG", default=False)
 SERVED_OVER_HTTPS = env.bool("VW_SERVED_OVER_HTTPS", default=False)
 TRUST_REVERSE_PROXY = env.bool("VW_TRUST_REVERSE_PROXY", default=False)
-SECRET_KEY = env.str("VW_SECRET_KEY")
-ALLOWED_HOSTS = env.list("VW_ALLOWED_HOSTS")
+SECRET_KEY = env.str("VW_SECRET_KEY", default="django-insecure-key")
+ALLOWED_HOSTS = env.list("VW_ALLOWED_HOSTS", default=[])
 ALLOWED_METRICS_NETS = [
     ip_network(i) for i in env.list("VW_ALLOWED_METRICS_NETS", default=["127.0.0.0/8", "::/64"])
 ]
 
-DATABASES = {"default": env.dj_db_url("VW_DB")}
+DATABASES = {"default": env.dj_db_url("VW_DB", default="sqlite://./db.sqlite")}
 CACHES = {"default": env.dj_cache_url("VW_CACHE", default="dummy://" if DEBUG else "locmem://")}
 
 INSTALLED_APPS = [
@@ -152,9 +152,9 @@ LOGOUT_REDIRECT_URL = "/"
 
 OPENID_PROVIDER_NAME = env.str("VW_OPENID_PROVIDER_NAME", default="mafiasi")
 OPENID_ISSUER = env.str("VW_OPENID_ISSUER", default="https://identity.mafiasi.de/realms/mafiasi")
-OPENID_CLIENT_ID = env.str("VW_OPENID_CLIENT_ID")
-OPENID_CLIENT_SECRET = env.str("VW_OPENID_CLIENT_SECRET")
-OPENID_SCOPE = env.str("VW_OPENID_SCOPE")
+OPENID_CLIENT_ID = env.str("VW_OPENID_CLIENT_ID", default="drinks")
+OPENID_CLIENT_SECRET = env.str("VW_OPENID_CLIENT_SECRET", default="django-insecure-secret")
+OPENID_SCOPE = env.str("VW_OPENID_SCOPE", default="openid profile")
 
 SILENCED_SYSTEM_CHECKS = ["security.W003"]
 
