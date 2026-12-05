@@ -1,10 +1,46 @@
-name: build_container
+name: deploy
 on:
   workflow_dispatch: {}
-  push:
-    branches:
-      - main
+  release:
+    types: [released]
 
 jobs:
-  build-container:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  get-tag:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -n "$EVENT_TAG" ]; then
+            tag="$EVENT_TAG"
+          else
+            tag="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build-version:
+    needs: [test, get-tag]
+    permissions:
+      contents: read
+      packages: write
     uses: fsinfuhh/workflows/.github/workflows/build_image.yml@main
+    with:
+      image_tag: ${{ needs.get-tag.outputs.tag }}
+
+  build-latest:
+    needs: build-version
+    permissions:
+      contents: read
+      packages: write
+    uses: fsinfuhh/workflows/.github/workflows/build_image.yml@main
+    with:
+      image_tag: latest
