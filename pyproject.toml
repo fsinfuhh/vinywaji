@@ -6,7 +6,7 @@ profile = "black"
 
 [tool.pytest.ini_options]
 pythonpath = "src"
-testpaths = "src/vinywaji}/*/tests"
+testpaths = "src/vinywaji/*/tests"
 log_cli = true
 log_cli_level = "info"
 django_find_project = false
