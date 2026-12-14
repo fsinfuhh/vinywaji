@@ -11,7 +11,7 @@ def uuid_default() -> "uuid.UUID":
 
 
 def webhook_trigger_default() -> str:
-    return secrets.token_urlsafe(64)
+    return secrets.token_urlsafe(48)
 
 
 class User(AbstractUser):
